@@ -1,3 +1,5 @@
+import { ensureEmailRoutes } from './email-routing-service';
+
 // Registration and invitation usage commit together. External login identities have no hosted mailbox.
 export async function createRegistration(c, data, invitation = null) {
   const db = c.env.db;
@@ -14,6 +16,7 @@ export async function createRegistration(c, data, invitation = null) {
       SELECT email,user_id,? FROM user WHERE display_id=? AND email=? AND password=? AND salt=? AND changes()=1`)
       .bind(data.name,data.displayId,data.email,data.password,data.salt));
   if (invitation) queries.push(db.prepare('UPDATE reg_key SET count=count-1 WHERE rege_key_id=? AND count>0 AND changes()=1').bind(data.regKeyId));
+  if (data.createMailbox !== false) await ensureEmailRoutes(c, [data.email]);
   const result = await db.batch(queries);
   return result[0].results?.[0]?.user_id || null;
 }

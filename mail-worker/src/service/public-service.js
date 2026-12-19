@@ -19,6 +19,7 @@ import subWorkerService from './sub-worker-service';
 import securityRateLimit from './security-rate-limit-service';
 import { assertStrongPassword } from '../utils/password-policy';
 import { checkPasswordLogin, recordPasswordLoginFailure } from './password-login-policy';
+import { ensureEmailRoutes } from './email-routing-service';
 
 const publicService = {
 	mailSearchCondition(column, value) {
@@ -191,6 +192,7 @@ const publicService = {
 
 		}
 
+		await ensureEmailRoutes(c, list.map(row => row.email));
 
 		try {
 			await c.env.db.batch(userList);

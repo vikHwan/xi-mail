@@ -15,6 +15,7 @@ import { t } from '../i18n/i18n';
 import verifyRecordService from './verify-record-service';
 import securityRateLimit from './security-rate-limit-service';
 import { folderAccounts } from './account-folder-service';
+import { deleteEmailRoutes, ensureEmailRoutes } from './email-routing-service';
 
 const accountService = {
 
@@ -105,6 +106,7 @@ const accountService = {
 			if (quota > 0 && await this.countUserAccount(c, userId) >= quota) throw new BizError(t('accountLimit'), 403);
 			throw new BizError(t('accountUnavailable'));
 		};
+		await ensureEmailRoutes(c, [email]);
 		try {
 			if (accountRow?.isDel === isDel.DELETE && accountRow.userId === userId) {
 				const restored = await orm(c).update(account).set({ isDel: isDel.NORMAL, name: emailUtils.getName(email) })
@@ -234,6 +236,7 @@ const accountService = {
 			throw new BizError(t('noUserAccount'));
 		}
 
+		await deleteEmailRoutes(c, [accountRow.email]);
 		await orm(c).update(account).set({ isDel: isDel.DELETE }).where(
 			and(eq(account.userId, userId),
 				eq(account.accountId, accountId)))
@@ -260,6 +263,9 @@ const accountService = {
 	},
 
 	async physicsDeleteByUserIds(c, userIds) {
+		const rows = await orm(c).select({ email: account.email }).from(account)
+			.where(inList(account.userId, userIds)).all();
+		await deleteEmailRoutes(c, rows.map(row => row.email));
 		await emailService.physicsDeleteUserIds(c, userIds);
 		await orm(c).delete(account).where(inList(account.userId,userIds)).run();
 	},
@@ -330,6 +336,9 @@ const accountService = {
 
 	async physicsDelete(c, params) {
 		const { accountId } = params
+		const row = await c.env.db.prepare('SELECT email FROM account WHERE account_id=?')
+			.bind(Number(accountId)).first();
+		if (row) await deleteEmailRoutes(c, [row.email]);
 		await emailService.physicsDeleteByAccountId(c, accountId)
 		await orm(c).delete(account).where(eq(account.accountId, accountId)).run();
 	},

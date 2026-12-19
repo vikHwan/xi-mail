@@ -28,6 +28,7 @@ import securityRateLimit from './security-rate-limit-service';
 import { assertStrongPassword } from '../utils/password-policy';
 import verifyUtils from '../utils/verify-utils';
 import { parseUserImportCsv } from '../utils/user-import';
+import { ensureEmailRoutes } from './email-routing-service';
 
 function filterValues(value, valid) {
 	if (value == null || value === '') return [];
@@ -463,6 +464,7 @@ const userService = {
 
 		const { salt, hash } = await saltHashUtils.hashPassword(password);
 
+		await ensureEmailRoutes(c, [email]);
 		const userId = await userService.insert(c, { email, password: hash, salt, type });
 
 		await userService.updateUserInfo(c, userId, true);
@@ -510,12 +512,17 @@ const userService = {
 
 	async restore(c, params) {
 		const { userId, type } = params
+		const userRow = await this.selectByIdIncludeDel(c, userId);
+		const accounts = type
+			? await orm(c).select({ email: accountEntity.email }).from(accountEntity)
+				.where(eq(accountEntity.userId, userId)).all()
+			: [{ email: userRow.email }];
+		await ensureEmailRoutes(c, accounts.map(item => item.email));
 		await orm(c)
 			.update(user)
 			.set({ isDel: isDel.NORMAL })
 			.where(eq(user.userId, userId))
 			.run();
-		const userRow = await this.selectById(c, userId);
 		await accountService.restoreByEmail(c, userRow.email, userId);
 
 		if (type) {

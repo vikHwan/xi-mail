@@ -52,6 +52,16 @@
 - 重复邮箱、非法地址或弱密码只影响对应行，导入结果会列出成功与失败原因。
 - 创建成功后可下载包含邮箱和密码的结果 CSV，请及时保存。
 
+## 📬 子域名逐地址路由
+
+当根域名继续使用其他邮箱服务商时，可以让 z-mail 只负责 `@mail.example.com` 这类子域名。Cloudflare 子域名不支持 Catch-all，因此 Worker 会在创建、导入或恢复邮箱时自动新增 literal Email Routing 规则，并在删除时移除本实例拥有的规则。
+
+该能力由部署工具注入以下环境配置后自动启用；未配置时保持原有的 Catch-all 模式不变：
+
+- `EMAIL_ROUTING_ZONES`：收件子域名到 Cloudflare Zone ID 的 JSON 映射。
+- `EMAIL_ROUTING_WORKER`：路由目标 Worker 名称。
+- `EMAIL_ROUTING_TOKEN`：Secret，需具备 Email Routing Rules 读写权限。
+
 ---
 
 ## 🧩 浏览器插件

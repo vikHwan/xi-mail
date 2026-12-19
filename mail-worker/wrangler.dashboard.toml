@@ -1,6 +1,6 @@
 # 网页部署专用：管理员、密钥和资源绑定全部在 Cloudflare 控制台设置。
 # 构建页的部署命令：npx wrangler deploy --config wrangler.dashboard.toml
-name = "z-mail"
+name = "xi-mail"
 main = "src/index.js"
 compatibility_date = "2025-06-04"
 keep_vars = true

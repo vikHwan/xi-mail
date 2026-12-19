@@ -1,6 +1,6 @@
 # 命令行部署使用本文件：cd mail-worker && npx wrangler deploy
 # Git 界面部署使用仓库根目录 wrangler.toml，控制台不要填 Path / Build command。
-name = "z-mail"
+name = "xi-mail"
 main = "src/index.js"
 compatibility_date = "2025-06-04"
 keep_vars = true

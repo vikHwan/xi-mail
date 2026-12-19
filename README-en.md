@@ -1,16 +1,16 @@
 <div align="center">
 
-<img src="mail-view/public/brand/icon.svg" width="64" height="64" alt="Xi-Mail" />
+<img src="mail-view/public/brand/icon.svg" width="64" height="64" alt="z-mail" />
 
-# Xi-Mail
+# z-mail
 
 **Self-hosted mail service built entirely on Cloudflare**
 
 A fork of [cloud-mail](https://github.com/maillab/cloud-mail) with a full UI redesign and a growing feature set
 
-[![Version](https://img.shields.io/badge/Version-v3.6.21-6366f1)](https://github.com/PastKing/xi-mail/releases)
+[![Version](https://img.shields.io/badge/Version-v3.6.21-6366f1)](https://github.com/vikHwan/xi-mail/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Stars](https://img.shields.io/github/stars/PastKing/xi-mail?style=flat&color=6366f1)](https://github.com/PastKing/xi-mail/stargazers)
+[![Stars](https://img.shields.io/github/stars/vikHwan/xi-mail?style=flat&color=6366f1)](https://github.com/vikHwan/xi-mail/stargazers)
 [![Telegram](https://img.shields.io/badge/Telegram-@pk__oa-26A5E4?logo=telegram)](https://t.me/pk_oa)
 
 [简体中文](README.md) | [繁體中文](README-zh-TW.md) | [English](README-en.md)
@@ -35,11 +35,22 @@ More screenshots: [online preview](https://xi-mail-docs.azx.us/en/guide/preview)
 
 - **Mail**: multiple mailboxes, compose and reply, code extraction; Resend, QueenSMTP, SendFlare and Cloudflare Email sending.
 - **Domains and filtering**: manage domains in the dashboard, with sender allowlists, blocklists and keyword filters.
-- **Users and permissions**: tiered roles, invitation codes, mailbox transfers, expiring inbox-sharing links and session management.
+- **Users and permissions**: tiered roles, invitation codes, CSV bulk user import, mailbox transfers, expiring inbox-sharing links and session management.
 - **Provider sign-in**: connect NodeLoc, Telegram, Discord, GitHub, Google or LinuxDo to an existing mailbox.
 - **Appearance**: Nine login templates, four navigation layouts, custom theme colors, interface languages and email translation.
 - **Flexible deployment**: deploy together or with a standalone frontend; connect multiple Workers and receiving sub-workers.
 - **API integration**: query mail with a global API token for use in other tools.
+
+---
+
+## 📥 Bulk CSV user import
+
+Administrators can open **Users**, click **Import CSV**, download the template, and import up to 200 users at once.
+
+- Use a UTF-8 CSV with the header `email,password,role`.
+- Leave `password` blank to generate a strong password. `role` accepts a role name or ID; leave it blank to use the default role.
+- Invalid rows and duplicate emails fail independently, with per-row reasons in the result.
+- Download the result CSV to save created addresses and passwords.
 
 ---
 
@@ -63,9 +74,9 @@ Requires Chrome 120 or later.
 
 ## 🚀 Deployment
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https%3A%2F%2Fgithub.com%2FPastKing%2Fxi-mail)
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https%3A%2F%2Fgithub.com%2FvikHwan%2Fxi-mail)
 
-See the [Xi-Mail deployment guide](https://xi-mail-docs.azx.us/guide/deploy) for Cloudflare dashboard setup, CLI deployment, first-time initialization, receiving domains, and project updates.
+See the [deployment guide](https://xi-mail-docs.azx.us/en/guide/deploy) for Cloudflare dashboard setup, CLI deployment, first-time initialization, receiving domains, and project updates.
 
 ---
 
@@ -74,7 +85,7 @@ See the [Xi-Mail deployment guide](https://xi-mail-docs.azx.us/guide/deploy) for
 Backend: Cloudflare Workers with Hono, Drizzle ORM and D1 / KV / R2. Frontend: Vue 3, Vite, Element Plus, Pinia, TailwindCSS 4 and vue-i18n.
 
 ```
-xi-mail/
+z-mail/
 ├── wrangler.toml      # Git dashboard deploy: build command is built in, leave Path empty
 ├── mail-worker/       # Main worker: API, business logic, auth, migrations
 ├── mail-view/         # Vue 3 frontend: layout, pages, login templates, themes, i18n
@@ -86,7 +97,7 @@ xi-mail/
 
 ## 💬 Community and support
 
-[GitHub](https://github.com/PastKing/xi-mail) · [Telegram @pk_oa](https://t.me/pk_oa) · upstream [maillab/cloud-mail](https://github.com/maillab/cloud-mail)
+[GitHub](https://github.com/vikHwan/xi-mail) · [Telegram @pk_oa](https://t.me/pk_oa) · upstream [maillab/cloud-mail](https://github.com/maillab/cloud-mail)
 
 If this project helps you, USDT donations are welcome:
 

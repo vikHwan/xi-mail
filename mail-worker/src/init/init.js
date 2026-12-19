@@ -55,6 +55,7 @@ const dbInit = {
 		await securityRateLimit.ensure(c);
 		await this.v4_4DB(c);
 		await this.v4_5DB(c);
+		await this.v4_6DB(c);
 		await starSchemaService.ensure(c);
 		await ensureFeaturePermissions(c);
 		await mailShare.ensure(c);
@@ -269,6 +270,11 @@ const dbInit = {
 		await settingService.ensureSendColumns(c);
 	},
 
+	async v4_6DB(c) {
+		await c.env.db.prepare(`UPDATE setting SET title = 'z-mail' WHERE title IN ('Xi-Mail', 'Xi Mail')`).run();
+		await c.env.db.prepare(`UPDATE setting SET notice_title = 'z-mail' WHERE notice_title IN ('Xi-Mail', 'Xi Mail')`).run();
+	},
+
 	async v2_9DB(c) {
 		try {
 			await c.env.db.prepare(`UPDATE setting SET auto_refresh = 5 WHERE auto_refresh = 1;`).run();
@@ -398,7 +404,7 @@ const dbInit = {
 
 	async v1_6DB(c) {
 
-		const noticeContent = 'Xi-Mail 临时邮箱服务 🎉\n' +
+		const noticeContent = 'z-mail 临时邮箱服务 🎉\n' +
 			'<br>\n' +
 			'加入 Telegram 频道获取最新动态：<a href="https://t.me/pk_oa" target="_blank">@pk_oa</a>\n' +
 			'<br>\n' +
@@ -414,7 +420,7 @@ const dbInit = {
 				type INTEGER NOT NULL DEFAULT 0,
 				update_time DATETIME DEFAULT CURRENT_TIMESTAMP
       )`,
-			`ALTER TABLE setting ADD COLUMN notice_title TEXT NOT NULL DEFAULT 'Xi-Mail';`,
+			`ALTER TABLE setting ADD COLUMN notice_title TEXT NOT NULL DEFAULT 'z-mail';`,
 			`ALTER TABLE setting ADD COLUMN notice_content TEXT NOT NULL DEFAULT '';`,
 			`ALTER TABLE setting ADD COLUMN notice_type TEXT NOT NULL DEFAULT 'none';`,
 			`ALTER TABLE setting ADD COLUMN notice_duration INTEGER NOT NULL DEFAULT 0;`,
@@ -821,7 +827,7 @@ const dbInit = {
 			  INSERT INTO setting (
 				register, receive, add_email, many_email, title, auto_refresh, register_verify, add_email_verify
 			  )
-			  SELECT 0, 0, 0, 0, 'Xi-Mail', 0, 1, 1
+			  SELECT 0, 0, 0, 0, 'z-mail', 0, 1, 1
 			  WHERE NOT EXISTS (SELECT 1 FROM setting)
 			`).run();
 		} catch (e) {

@@ -26,6 +26,8 @@ import userContext from '../security/user-context';
 import sessionService from './session-service';
 import securityRateLimit from './security-rate-limit-service';
 import { assertStrongPassword } from '../utils/password-policy';
+import verifyUtils from '../utils/verify-utils';
+import { parseUserImportCsv } from '../utils/user-import';
 
 function filterValues(value, valid) {
 	if (value == null || value === '') return [];
@@ -425,7 +427,16 @@ const userService = {
 
 	async add(c, params) {
 
-		const { email, type, password } = params;
+		const email = typeof params.email === 'string' ? params.email.trim().toLowerCase() : '';
+		const { type, password } = params;
+
+		if (!email || email.length > 320) {
+			throw new BizError(t(email ? 'emailLengthLimit' : 'emptyEmail'));
+		}
+
+		if (!verifyUtils.isEmail(email)) {
+			throw new BizError(t('notEmail'));
+		}
 
 		const setting = await settingService.query(c);
 		if (!settingService.isDomainValid(setting, emailUtils.getDomain(email))) {
@@ -444,7 +455,7 @@ const userService = {
 			throw new BizError(t('isRegAccount'));
 		}
 
-		const role = roleService.selectById(c, type);
+		const role = await roleService.selectById(c, type);
 
 		if (!role) {
 			throw new BizError(t('roleNotExist'));
@@ -457,6 +468,34 @@ const userService = {
 		await userService.updateUserInfo(c, userId, true);
 
 		await accountService.insert(c, { userId: userId, email, type, name: emailUtils.getName(email) });
+	},
+
+	async batchAdd(c, csv) {
+		const rows = parseUserImportCsv(csv);
+		const roles = await roleService.roleSelectUse(c);
+		const created = [];
+		const failed = [];
+		const seen = new Set();
+
+		for (const row of rows) {
+			try {
+				if (seen.has(row.email)) throw BizError.translated('importCsvDuplicate', 400);
+				const role = row.role
+					? roles.find(item => item.name === row.role) || roles.find(item => String(item.roleId) === row.role)
+					: roles.find(item => item.isDefault === 1);
+				if (!role) throw BizError.translated('roleNotExist', 400);
+				const generated = !row.password;
+				const password = row.password || saltHashUtils.genRandomPwd(16);
+				await this.add(c, { email: row.email, type: role.roleId, password });
+				seen.add(row.email);
+				created.push({ row: row.row, email: row.email, password, role: role.name, generated });
+			} catch (error) {
+				if (!(error instanceof BizError)) throw error;
+				failed.push({ row: row.row, email: row.email, reason: error.message });
+			}
+		}
+
+		return { total: rows.length, created, failed };
 	},
 
 	async resetDaySendCount(c) {

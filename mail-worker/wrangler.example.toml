@@ -1,6 +1,6 @@
 # 命令行部署使用本文件：cd mail-worker && npx wrangler deploy
 # Git 界面部署使用仓库根目录 wrangler.toml，控制台不要填 Path / Build command。
-name = "xi-mail"
+name = "z-mail"
 main = "src/index.js"
 compatibility_date = "2025-06-04"
 keep_vars = true
@@ -45,6 +45,6 @@ orm_log = false
 # 如需将附件存入 R2 而非 KV，再添加此绑定。
 # [[r2_buckets]]
 # binding = "r2"
-# bucket_name = "xi-mail"
+# bucket_name = "z-mail"
 
 # Git 构建命令写在仓库根目录 wrangler.toml 的 [build]，此处不写，避免 wrangler dev 每次都打包前端。

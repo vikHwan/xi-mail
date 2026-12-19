@@ -75,7 +75,7 @@ const oauthService = {
       if (typeof token.access_token !== 'string' || !token.access_token) throw new BizError(`${provider.name} 未返回有效授权`, 400);
       const userRes = await fetch(provider.userInfoUrl, {
         headers: { Authorization: 'Bearer ' + token.access_token,
-          ...(providerId === 'github' ? { 'User-Agent': 'Xi-Mail', Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' } : {}) }, signal: AbortSignal.timeout(15000),
+          ...(providerId === 'github' ? { 'User-Agent': 'z-mail', Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' } : {}) }, signal: AbortSignal.timeout(15000),
       });
       if (!userRes.ok) throw new BizError(`无法获取 ${provider.name} 用户信息`, 400);
       info = await userRes.json();

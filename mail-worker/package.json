@@ -1,5 +1,5 @@
 {
-	"name": "mail-worker",
+	"name": "z-mail-worker",
 	"version": "0.0.0",
 	"private": true,
 	"scripts": {

@@ -1,16 +1,16 @@
 <div align="center">
 
-<img src="mail-view/public/brand/icon.svg" width="64" height="64" alt="Xi-Mail" />
+<img src="mail-view/public/brand/icon.svg" width="64" height="64" alt="z-mail" />
 
-# Xi-Mail
+# z-mail
 
 **基於 Cloudflare 的自架郵件服務**
 
 衍生自 [cloud-mail](https://github.com/maillab/cloud-mail)，重新設計介面並持續擴充功能
 
-[![Version](https://img.shields.io/badge/Version-v3.6.21-6366f1)](https://github.com/PastKing/xi-mail/releases)
+[![Version](https://img.shields.io/badge/Version-v3.6.21-6366f1)](https://github.com/vikHwan/xi-mail/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Stars](https://img.shields.io/github/stars/PastKing/xi-mail?style=flat&color=6366f1)](https://github.com/PastKing/xi-mail/stargazers)
+[![Stars](https://img.shields.io/github/stars/vikHwan/xi-mail?style=flat&color=6366f1)](https://github.com/vikHwan/xi-mail/stargazers)
 [![Telegram](https://img.shields.io/badge/Telegram-@pk__oa-26A5E4?logo=telegram)](https://t.me/pk_oa)
 
 [简体中文](README.md) | [繁體中文](README-zh-TW.md) | [English](README-en.md)
@@ -35,11 +35,22 @@
 
 - **郵件收發**：多信箱管理、郵件搜尋、撰寫與回覆、驗證碼擷取；相容 Resend、QueenSMTP、SendFlare 與 Cloudflare Email。
 - **網域與篩選**：在後台管理多個網域，支援寄件者允許清單、封鎖清單及關鍵字篩選。
-- **使用者與權限**：角色分級、註冊碼註冊、信箱移轉、限時收件匣分享及工作階段管理。
+- **使用者與權限**：角色分級、註冊碼註冊、CSV 批次匯入使用者、信箱移轉、限時收件匣分享及工作階段管理。
 - **第三方登入**：支援 NodeLoc、Telegram、Discord、GitHub、Google、LinuxDo，綁定既有信箱後即可登入。
 - **介面自訂**：9 套登入範本、4 種導覽版面，支援自訂主題色、多語言管理與郵件翻譯。
 - **彈性部署**：支援前後端一體部署、獨立前端、多個 Worker 執行個體與收信子 Worker。
 - **API 整合**：透過全域 API Token 查詢郵件，方便串接其他工具。
+
+---
+
+## 📥 CSV 批次匯入使用者
+
+管理員進入「使用者列表」後點擊「匯入 CSV」，可下載範本並一次匯入最多 200 位使用者。
+
+- 檔案使用 UTF-8 CSV，首行固定為 `email,password,role`。
+- `password` 留空會自動產生強密碼；`role` 可填角色名稱或 ID，留空使用預設角色。
+- 重複信箱、非法地址或弱密碼只影響對應列，匯入結果會列出成功與失敗原因。
+- 建立成功後可下載包含信箱與密碼的結果 CSV，請及時保存。
 
 ---
 
@@ -63,9 +74,9 @@
 
 ## 🚀 部署
 
-[![部署至 Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https%3A%2F%2Fgithub.com%2FPastKing%2Fxi-mail)
+[![部署至 Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https%3A%2F%2Fgithub.com%2FvikHwan%2Fxi-mail)
 
-請參閱 [Xi-Mail 線上文件](https://xi-mail-docs.azx.us/guide/deploy)，內含 Cloudflare 圖形介面部署、命令列部署、首次初始化、收信網域與後續更新教程。
+請參閱[線上部署文件](https://xi-mail-docs.azx.us/zh-TW/guide/deploy)，內含 Cloudflare 圖形介面部署、命令列部署、首次初始化、收信網域與後續更新教程。
 
 ---
 
@@ -74,7 +85,7 @@
 後端採用 Cloudflare Workers、Hono、Drizzle ORM、D1、KV 與 R2；前端採用 Vue 3、Vite、Element Plus、Pinia、TailwindCSS 4 與 vue-i18n。
 
 ```text
-xi-mail/
+z-mail/
 ├── wrangler.toml      # Git 介面部署：建置命令已內建，控制台不用填 Path
 ├── mail-worker/       # 主 Worker：API、業務邏輯、驗證與資料庫遷移
 ├── mail-view/         # Vue 3 前端：版面、頁面、登入範本、主題與多語言
@@ -86,7 +97,7 @@ xi-mail/
 
 ## 💬 社群與支援
 
-[GitHub](https://github.com/PastKing/xi-mail) · [Telegram @pk_oa](https://t.me/pk_oa) · 上游專案 [maillab/cloud-mail](https://github.com/maillab/cloud-mail)
+[GitHub](https://github.com/vikHwan/xi-mail) · [Telegram @pk_oa](https://t.me/pk_oa) · 上游專案 [maillab/cloud-mail](https://github.com/maillab/cloud-mail)
 
 若本專案對你有幫助，歡迎捐贈 USDT 支持開發：
 

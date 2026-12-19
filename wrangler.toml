@@ -1,6 +1,6 @@
 # Git 界面部署读取仓库根目录这份配置。
 # Path、Build command 留空；Deploy command 保持默认 npx wrangler deploy。
-name = "xi-mail"
+name = "z-mail"
 main = "mail-worker/src/index.js"
 compatibility_date = "2025-06-04"
 keep_vars = true
@@ -38,7 +38,7 @@ orm_log = false
 # 附件存 R2 时再添加。
 # [[r2_buckets]]
 # binding = "r2"
-# bucket_name = "xi-mail"
+# bucket_name = "z-mail"
 
 [build]
 command = "npm --prefix mail-worker install && npm --prefix mail-view install && npm --prefix mail-view run build"

@@ -63,7 +63,7 @@ function mockGitHub(info={}) {
       return Response.json({access_token:'github-fixture-access'});
     }
     expect(url).toBe('https://api.github.com/user');
-    expect(options.headers['User-Agent']).toBe('Xi-Mail');
+    expect(options.headers['User-Agent']).toBe('z-mail');
     return Response.json({id:789,login:'github-login',name:'Display Name',...info});
   }));
 }

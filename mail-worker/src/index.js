@@ -59,7 +59,7 @@ export default {
 			}
 			return secureResponse(response, url, html);
 		}
-		return secureResponse(new Response('Xi-Mail API is running. Frontend is deployed separately.', {
+		return secureResponse(new Response('z-mail API is running. Frontend is deployed separately.', {
 			status: 200, headers: { 'Content-Type': 'text/plain' }
 		}), url);
 	},

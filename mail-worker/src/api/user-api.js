@@ -3,6 +3,7 @@ import userService from '../service/user-service';
 import result from '../model/result';
 import userContext from '../security/user-context';
 import accountService from '../service/account-service';
+import { readJsonBody } from '../lib/json-body';
 
 app.delete('/user/delete', async (c) => {
 	await userService.physicsDelete(c, c.req.query());
@@ -32,6 +33,11 @@ app.get('/user/list', async (c) => {
 app.post('/user/add', async (c) => {
 	await userService.add(c, await c.req.json());
 	return c.json(result.ok());
+});
+
+app.post('/user/batchAdd', async (c) => {
+	const data = await userService.batchAdd(c, (await readJsonBody(c)).csv);
+	return c.json(result.ok(data));
 });
 
 app.put('/user/resetSendCount', async (c) => {

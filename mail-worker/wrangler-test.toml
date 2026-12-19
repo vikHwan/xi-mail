@@ -1,4 +1,4 @@
-name = "xi-mail-test"
+name = "z-mail-test"
 main = "src/index.js"
 compatibility_date = "2025-06-04"
 keep_vars = true
@@ -15,7 +15,7 @@ binding = "kv"			#kv绑定名默认不可修改
 # 可选：需要时绑定 R2 存储。
 #[[r2_buckets]]
 #binding = "r2"			# R2 绑定名
-#bucket_name = "xi-mail-test"	# R2 储存桶名称
+#bucket_name = "z-mail-test"	# R2 储存桶名称
 
 [assets]
 binding = "assets"		#静态资源绑定名默认不可修改

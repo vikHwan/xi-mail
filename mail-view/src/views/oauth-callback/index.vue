@@ -65,7 +65,7 @@ const { t } = useI18n()
 const server = useServerStore()
 const setting = useSettingStore()
 const provider = computed(() => OAUTH_PROVIDERS.find(item => item.id === route.params.provider) || OAUTH_PROVIDERS[0])
-const siteName = computed(() => setting.settings.title || 'Xi-Mail')
+const siteName = computed(() => setting.settings.title || 'z-mail')
 const phase = ref('processing')
 const twoFactorChallenge = ref('')
 async function finishTwoFactor(token) {

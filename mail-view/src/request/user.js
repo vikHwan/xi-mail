@@ -26,6 +26,10 @@ export function userAdd(form) {
     return http.post('/user/add', form)
 }
 
+export function userBatchAdd(csv) {
+    return http.post('/user/batchAdd', { csv }, { timeout: 120000 })
+}
+
 export function userRestSendCount(userId) {
     return http.put('/user/resetSendCount', {userId})
 }

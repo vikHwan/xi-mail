@@ -5,7 +5,7 @@
       <div class="card-content">
         <div class="concerning-item version-row">
           <span>{{ $t('version') }} :</span>
-          <el-button @click="jump('https://github.com/PastKing/xi-mail/releases/latest')">
+          <el-button @click="jump('https://github.com/vikHwan/xi-mail/releases/latest')">
             {{ currentVersion }}
             <template #icon>
               <Icon icon="mingcute:git-branch-line" style="font-size: 20px" color="#1890FF"/>
@@ -16,7 +16,7 @@
         <div class="concerning-item">
           <span>{{ $t('community') }} : </span>
           <div class="community">
-            <el-button @click="jump('https://github.com/PastKing/xi-mail')">
+            <el-button @click="jump('https://github.com/vikHwan/xi-mail')">
               Github
               <template #icon>
                 <Icon icon="mingcute:github-line" width="22" height="22"/>

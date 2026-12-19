@@ -58,7 +58,7 @@ const service = {
     const enrollmentId = random();
     const payload = JSON.stringify({ secret: await seal(c, id, secret), password: await digest(user.password), session: await digest(session) });
     await c.env.db.prepare('INSERT INTO two_factor_pending VALUES (?, ?, ?, ?, ?)').bind(await digest(enrollmentId), id, 'setup', payload, Date.now() + 600000).run();
-    const issuer = 'Xi-Mail (' + new URL(c.req.url).hostname + ')';
+    const issuer = 'z-mail (' + new URL(c.req.url).hostname + ')';
     return { secret, uri: new TOTP({ issuer, label: user.email, secret, algorithm: 'SHA1', digits: 6, period: 30 }).toString(), enrollmentId, expiresIn: 600 };
   },
   async confirm(c, id, session, code, enrollmentId) {

@@ -10,6 +10,11 @@
             <Icon icon="mingcute:add-line" width="18" height="18" />
           </button>
         </el-tooltip>
+        <el-tooltip :content="$t('importCsv')" placement="top">
+          <button type="button" class="xi-icon-button" :aria-label="$t('importCsv')" @click="openImport">
+            <Icon icon="mingcute:upload-2-line" width="18" height="18" />
+          </button>
+        </el-tooltip>
         <el-tooltip :content="$t('searchAction')" placement="top">
           <button type="button" class="xi-icon-button" :aria-label="$t('searchAction')" @click="search" >
             <Icon icon="mingcute:search-line" width="18" height="18" />
@@ -299,6 +304,73 @@
         <el-button class="btn" type="primary" @click="submit" :loading="addLoading">{{ $t('add') }}</el-button>
       </div>
     </el-dialog>
+    <el-dialog
+        class="account-dialog import-dialog"
+        v-model="showImport"
+        :title="$t('importCsvTitle')"
+        width="min(680px, calc(100vw - 32px))"
+        :show-close="!importLoading"
+        :close-on-click-modal="!importLoading"
+        :close-on-press-escape="!importLoading"
+        @closed="resetImport"
+    >
+      <div class="import-csv">
+        <p class="import-csv-hint">{{ $t('importCsvHint') }}</p>
+        <p class="import-csv-roles" v-if="roleList.length">
+          {{ $t('importAvailableRoles', { roles: roleList.map(item => item.name + ' (' + item.roleId + ')').join('、') }) }}
+        </p>
+        <div class="import-csv-file-row">
+          <input ref="csvInputRef" class="csv-file-input" type="file" accept=".csv,text/csv" @change="onCsvFileChange"/>
+          <el-button :disabled="importLoading" @click="chooseCsvFile">
+            <Icon icon="mingcute:file-line" width="16" height="16"/>
+            {{ $t('selectCsvFile') }}
+          </el-button>
+          <span class="csv-file-name" :title="importFile?.name || ''">{{ importFile ? importFile.name : $t('noCsvSelected') }}</span>
+          <el-button link type="primary" :disabled="importLoading" @click="downloadCsvTemplate">
+            <Icon icon="mingcute:download-2-line" width="16" height="16"/>
+            {{ $t('downloadCsvTemplate') }}
+          </el-button>
+        </div>
+        <div class="import-csv-result" v-if="importResult">
+          <div class="import-csv-summary">
+            <strong>{{ $t('importSummary', { total: importResult.total, success: importResult.created.length, failed: importResult.failed.length }) }}</strong>
+            <el-button size="small" type="primary" plain @click="downloadImportResult">
+              <Icon icon="mingcute:download-2-line" width="15" height="15"/>
+              {{ $t('downloadImportResult') }}
+            </el-button>
+          </div>
+          <p class="import-csv-password-hint">{{ $t('importPasswordHint') }}</p>
+          <el-table :data="importResult.rows" max-height="320" border>
+            <el-table-column prop="row" :label="$t('importRow')" width="64" align="center"/>
+            <el-table-column prop="email" :label="$t('emailAccount')" min-width="180"/>
+            <el-table-column :label="$t('password')" min-width="170">
+              <template #default="props">
+                <code v-if="props.row.password" class="import-password">{{ props.row.password }}</code>
+              </template>
+            </el-table-column>
+            <el-table-column :label="$t('importMessage')" min-width="150">
+              <template #default="props">
+                <div class="import-status-cell">
+                  <el-tag size="small" :type="props.row.status === 'created' ? 'success' : 'danger'">
+                    {{ props.row.status === 'created' ? $t('importCreated') : $t('importFailed') }}
+                  </el-tag>
+                  <span v-if="props.row.status === 'created'">
+                    {{ props.row.role }}<template v-if="props.row.generated"> · {{ $t('importGenerated') }}</template>
+                  </span>
+                  <span v-else class="import-failure-reason">{{ props.row.reason }}</span>
+                </div>
+              </template>
+            </el-table-column>
+          </el-table>
+        </div>
+        <div class="import-csv-actions">
+          <el-button :disabled="importLoading" @click="showImport = false">{{ $t('cancel') }}</el-button>
+          <el-button type="primary" :loading="importLoading" :disabled="!importFile" @click="submitImport">
+            {{ $t('importStart') }}
+          </el-button>
+        </div>
+      </div>
+    </el-dialog>
     <el-dialog class="account-dialog" v-model="accountShow" :title="t('userAccount')" @closed="resetAccountList" >
       <div class="account-toolbar" v-if="selectedAccounts.length > 0">
         <span class="account-sel-count">{{ $t('selected') }} {{ selectedAccounts.length }}</span>
@@ -489,6 +561,7 @@ import {
   userSetStatus,
   userSetType,
   userAdd,
+  userBatchAdd,
   userRestSendCount,
   userRestore,
   userDeleteAccount,
@@ -593,8 +666,13 @@ const userForm = reactive({
 })
 
 const showAdd = ref(false)
+const showImport = ref(false)
 const accountShow = ref(false)
 const addLoading = ref(false);
+const importLoading = ref(false);
+const importFile = ref(null)
+const importResult = ref(null)
+const csvInputRef = ref(null)
 const setTypeShow = ref(false)
 const setPwdShow = ref(false)
 const pagerCount = ref(10)
@@ -875,6 +953,82 @@ function resetAddForm() {
 
 function openAdd() {
   showAdd.value = true
+}
+
+function openImport() {
+  showImport.value = true
+}
+
+function resetImport() {
+  importFile.value = null
+  importResult.value = null
+  importLoading.value = false
+  if (csvInputRef.value) csvInputRef.value.value = ''
+}
+
+function chooseCsvFile() {
+  csvInputRef.value?.click()
+}
+
+function onCsvFileChange(event) {
+  importFile.value = event.target.files?.[0] || null
+  event.target.value = ''
+  importResult.value = null
+}
+
+function downloadCsv(filename, rows) {
+  const content = '\uFEFF' + rows.map(row => row.map(value => {
+    const text = String(value ?? '')
+    return /[",\r\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text
+  }).join(',')).join('\r\n') + '\r\n'
+  const url = URL.createObjectURL(new Blob([content], {type: 'text/csv;charset=utf-8'}))
+  const link = document.createElement('a')
+  link.href = url
+  link.download = filename
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(url), 0)
+}
+
+function downloadCsvTemplate() {
+  downloadCsv('z-mail-users-template.csv', [['email', 'password', 'role']])
+}
+
+function downloadImportResult() {
+  if (!importResult.value) return
+  downloadCsv('z-mail-import-result.csv', [
+    ['row', 'email', 'password', 'role', 'status', 'message'],
+    ...importResult.value.rows.map(item => [
+      item.row,
+      item.email,
+      item.password,
+      item.role,
+      item.status === 'created' ? 'created' : 'failed',
+      item.reason,
+    ]),
+  ])
+}
+
+function submitImport() {
+  const file = importFile.value
+  if (!file) {
+    ElMessage({message: t('importFileRequired'), type: 'error', plain: true})
+    return
+  }
+  importLoading.value = true
+  importResult.value = null
+  file.text().then(csv => userBatchAdd(csv)).then(result => {
+    const rows = [
+      ...result.created.map(item => ({...item, status: 'created', reason: ''})),
+      ...result.failed.map(item => ({...item, password: '', role: '', generated: false, status: 'failed'})),
+    ].sort((a, b) => a.row - b.row)
+    importResult.value = {...result, rows}
+    if (result.created.length) {
+      ElMessage({message: t('importSuccessMsg', {count: result.created.length}), type: 'success', plain: true})
+      getUserList(false)
+    }
+  }).catch(() => {}).finally(() => {
+    importLoading.value = false
+  })
 }
 
 async function copyCredential(value) {
@@ -1359,6 +1513,10 @@ function adjustWidth() {
   }
 }
 
+:deep(.import-dialog) {
+  width: min(680px, calc(100vw - 32px)) !important;
+}
+
 .account-toolbar {
   display: flex;
   align-items: center;
@@ -1555,6 +1713,23 @@ function adjustWidth() {
 .credential-copy { display:flex;flex-direction:column;gap:2px;flex:1;min-width:0; }
 .credential-copy small { font-size:11px;line-height:1.4; }
 .credential-value { font:12.5px/1.5 monospace;color:var(--el-text-color-primary);white-space:pre-wrap;overflow-wrap:anywhere; }
+
+.import-csv { display: flex; flex-direction: column; gap: 14px; }
+.import-csv-hint, .import-csv-roles, .import-csv-password-hint { margin: 0; color: var(--el-text-color-secondary); font-size: 13px; line-height: 1.6; }
+.import-csv-file-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 12px; border: 1px dashed var(--el-border-color); border-radius: var(--el-border-radius-base); background: var(--el-fill-color-lighter); }
+.csv-file-input { display: none; }
+.csv-file-name { flex: 1; min-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--el-text-color-regular); }
+.import-csv-result { display: flex; flex-direction: column; gap: 8px; }
+.import-csv-summary { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.import-password { font-family: 'Courier New', monospace; font-size: 12px; overflow-wrap: anywhere; color: var(--el-text-color-primary); }
+.import-status-cell { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 12px; }
+.import-failure-reason { color: var(--el-color-danger); overflow-wrap: anywhere; }
+.import-csv-actions { display: flex; justify-content: flex-end; gap: 8px; padding-top: 4px; }
+@media (max-width: 560px) {
+  .import-csv-file-row { align-items: stretch; }
+  .csv-file-name { flex-basis: 100%; }
+  .import-csv-actions .el-button { flex: 1; margin-left: 0; }
+}
 
 .loading {
   position: absolute;

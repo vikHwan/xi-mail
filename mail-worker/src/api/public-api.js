@@ -11,7 +11,7 @@ app.get('/public/latestRelease', async c => {
 	try {
 		const cached = await c.env.kv.get(LATEST_RELEASE_KEY, { type: 'json' });
 		if (cached?.tag_name && /^v\d+\.\d+\.\d+$/.test(cached.tag_name)) return c.json(result.ok(cached));
-		const response = await fetch('https://github.com/PastKing/xi-mail/releases/latest', {
+		const response = await fetch('https://github.com/vikHwan/xi-mail/releases/latest', {
 			redirect: 'manual',
 			headers: { Accept: 'text/html' },
 			signal: AbortSignal.timeout(8000),
@@ -19,7 +19,7 @@ app.get('/public/latestRelease', async c => {
 		const location = response.headers.get('Location');
 		const target = location ? new URL(location, 'https://github.com') : null;
 		const match = target && target.origin === 'https://github.com'
-			? /^\/PastKing\/xi-mail\/releases\/tag\/(v\d+\.\d+\.\d+)$/.exec(target.pathname)
+			? /^\/vikHwan\/xi-mail\/releases\/tag\/(v\d+\.\d+\.\d+)$/.exec(target.pathname)
 			: null;
 		if (!match) throw new Error('Latest release redirect unavailable');
 		const latest = { tag_name: match[1] };

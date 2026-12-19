@@ -1,4 +1,4 @@
-name = "xi-mail-dev"
+name = "z-mail-dev"
 main = "src/index.js"
 compatibility_date = "2025-06-04"
 keep_vars = true
@@ -17,7 +17,7 @@ binding = "kv"
 
 #[[r2_buckets]]
 #binding = "r2"
-#bucket_name = "xi-mail-dev"
+#bucket_name = "z-mail-dev"
 
 [assets]
 binding = "assets"

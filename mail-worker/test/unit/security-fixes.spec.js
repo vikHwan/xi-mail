@@ -731,13 +731,13 @@ describe.skipIf(!DatabaseSync)('Atomic login throttling and credential responses
   });
   it('checks the latest release through GitHub redirects and caches only the validated tag', async () => {
     const remote = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, {
-      status: 302, headers: { Location: 'https://github.com/PastKing/xi-mail/releases/tag/v3.6.18' },
+      status: 302, headers: { Location: 'https://github.com/vikHwan/xi-mail/releases/tag/v3.6.18' },
     }));
     const request = () => worker.fetch(new Request('https://local.test/api/public/latestRelease'), c.env, {});
     const first = await request();
     expect(first.status).toBe(200);
     expect(await first.json()).toMatchObject({ code: 200, data: { tag_name: 'v3.6.18' } });
-    expect(remote).toHaveBeenCalledExactlyOnceWith('https://github.com/PastKing/xi-mail/releases/latest', expect.objectContaining({redirect:'manual'}));
+    expect(remote).toHaveBeenCalledExactlyOnceWith('https://github.com/vikHwan/xi-mail/releases/latest', expect.objectContaining({redirect:'manual'}));
     const second = await request();
     expect(await second.json()).toMatchObject({ code: 200, data: { tag_name: 'v3.6.18' } });
     expect(remote).toHaveBeenCalledTimes(1);

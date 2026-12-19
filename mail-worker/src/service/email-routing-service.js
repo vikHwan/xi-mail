@@ -4,6 +4,7 @@ const API = 'https://api.cloudflare.com/client/v4';
 const requestRules = new WeakMap();
 
 function routingSettings(c) {
+	if (c.req?.header?.('X-Z-Mail-Defer-Routes') === '1') return null;
 	if (!c.env.EMAIL_ROUTING_TOKEN || !c.env.EMAIL_ROUTING_ZONES || !c.env.EMAIL_ROUTING_WORKER) return null;
 	const zones = JSON.parse(c.env.EMAIL_ROUTING_ZONES);
 	if (Object.keys(zones).length === 0) return null;

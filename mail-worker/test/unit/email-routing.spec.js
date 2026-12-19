@@ -31,6 +31,15 @@ describe('Cloudflare Email Routing literal rules', () => {
 		expect(fetchMock).not.toHaveBeenCalled();
 	});
 
+	it('defers rule sync during deployment-managed batch initialization', async () => {
+		const fetchMock = vi.spyOn(globalThis, 'fetch');
+		await ensureEmailRoutes(
+			{ env: baseEnv, req: { header: () => '1' } },
+			['user@mail.example.com'],
+		);
+		expect(fetchMock).not.toHaveBeenCalled();
+	});
+
 	it('creates missing literal rules and enables a disabled rule owned by this Worker', async () => {
 		const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
 			response([rule('existing@mail.example.com', 'xi-mail', false, 'rule-old')]),
